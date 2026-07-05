@@ -181,11 +181,11 @@ export function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean;
             color: T.sub,
           }}
         >
-          AB
+          {state.account.fullName.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase()}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: T.text }}>
-            Aoife Byrne
+            {state.account.fullName}
           </div>
           <div style={{ fontSize: 11, color: "#83867A", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             Run Studio

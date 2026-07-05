@@ -4,16 +4,14 @@ import { useKeyos } from "@/lib/store";
 import { CARRIER_DEFS } from "@/lib/data";
 import { CarrierLogo } from "../CarrierLogo";
 import { Toggle } from "../Toggle";
+import { CarriersHero } from "../CarriersHero";
 
 export function Carriers() {
   const { T, state, toggleConn } = useKeyos();
 
   return (
     <div>
-      <div style={{ marginBottom: 22 }}>
-        <h1 style={{ margin: 0, fontSize: 28, lineHeight: "32px", fontWeight: 700, letterSpacing: "-.02em", color: T.text }}>Carriers</h1>
-        <p style={{ margin: "8px 0 0", fontSize: 14, color: T.sub }}>Connected couriers and live service coverage</p>
-      </div>
+      <CarriersHero />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 16 }}>
         {CARRIER_DEFS.map((c) => (
           <div key={c.key} className="ky-lift" style={{ background: T.card, border: `1px solid ${T.cardBd}`, borderRadius: 18, padding: "18px 20px", boxShadow: T.shadow }}>

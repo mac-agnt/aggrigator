@@ -138,7 +138,7 @@ export function AddPaymentModal({ onClose }: { onClose: () => void }) {
             </div>
             <div>
               <label style={label}>Name on card</label>
-              <input className="ky-in" value={name} onChange={(e) => setName(e.target.value)} placeholder="Aoife Byrne" style={field} />
+              <input className="ky-in" value={name} onChange={(e) => setName(e.target.value)} placeholder="John Doe" style={field} />
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.2fr", gap: 12 }}>
               <div>

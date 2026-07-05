@@ -122,8 +122,8 @@ const initialState: KeyosState = {
   },
   statementPaid: false,
   account: {
-    fullName: "Aoife Byrne",
-    email: "aoife@runstudio.ie",
+    fullName: "John Doe",
+    email: "john@runstudio.ie",
     business: "Rún Studio Ltd",
     role: "Owner",
     eori: "IE 3891042 TH",
@@ -132,7 +132,7 @@ const initialState: KeyosState = {
   },
   paymentMethods: [
     { id: "pm_visa", kind: "card", brand: "Visa", detail: "•••• 4218", sub: "Expires 09/28 · AIB", primary: true },
-    { id: "pm_paypal", kind: "paypal", brand: "PayPal", detail: "aoife@runstudio.ie", sub: "Connected", primary: false },
+    { id: "pm_paypal", kind: "paypal", brand: "PayPal", detail: "john@runstudio.ie", sub: "Connected", primary: false },
   ],
   toast: null,
 };

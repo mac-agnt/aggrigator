@@ -97,7 +97,7 @@ export function Dashboard() {
 
         <div style={{ position: "relative", zIndex: 2, padding: "126px 28px 16px" }}>
           <div style={{ fontSize: 28, lineHeight: 1.12, fontWeight: 700, letterSpacing: "-.02em", color: T.text }}>
-            {greeting}, DEMO
+            {greeting}, John
           </div>
           <div style={{ fontSize: 14, color: T.sub, margin: "7px 0 18px" }}>{dateStr}</div>
 

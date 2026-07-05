@@ -196,3 +196,27 @@ body {
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.06) 75%);
   background-size: 260px 100%;
 }
+
+/* Carriers hero flowing-ribbon graphic */
+@keyframes kyHeroBloom {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes kyHeroDrift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-10px, 4px, 0); }
+}
+@keyframes kyHeroDraw {
+  from { stroke-dashoffset: var(--ky-dash, 2600); opacity: 0; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes kyHeroTwinkle {
+  0%, 100% { opacity: var(--ky-star-min, 0.15); transform: scale(0.7); }
+  50% { opacity: var(--ky-star-max, 0.9); transform: scale(1); }
+}
+.ky-hero-bloom { animation: kyHeroBloom 4.5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+.ky-hero-ribbon { animation: kyHeroDrift 14s ease-in-out infinite; }
+.ky-hero-star { animation: kyHeroTwinkle var(--ky-star-dur, 3.5s) ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) {
+  .ky-hero-bloom, .ky-hero-ribbon, .ky-hero-star { animation: none; }
+}
