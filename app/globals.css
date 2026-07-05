@@ -1,0 +1,198 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+/* Uniform light/dark theme transition. Elements that need their own transition
+   (rings, sliders, drawers) declare it inline, which takes precedence over this. */
+*, *::before, *::after {
+  transition: background-color .25s cubic-bezier(.2,.7,.2,1), color .25s cubic-bezier(.2,.7,.2,1),
+    border-color .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s cubic-bezier(.2,.7,.2,1),
+    fill .25s cubic-bezier(.2,.7,.2,1), stroke .25s cubic-bezier(.2,.7,.2,1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+  }
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1, "cv01" 1, "ss01" 1;
+}
+
+.ky-tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.ky-in:focus {
+  outline: none;
+  border-color: #8b9e6f;
+  box-shadow: 0 0 0 3px rgba(139, 158, 111, 0.18);
+}
+.ky-in::placeholder {
+  color: #a9ac9f;
+}
+.ky-scroll::-webkit-scrollbar {
+  width: 12px;
+}
+.ky-scroll::-webkit-scrollbar-thumb {
+  background: #e2ddce;
+  border-radius: 8px;
+  border: 3px solid #f7f4ec;
+}
+.ky-dark .ky-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #080a0c;
+}
+.ky-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ky-lift {
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, background-color .25s cubic-bezier(.2,.7,.2,1),
+    color .25s cubic-bezier(.2,.7,.2,1);
+}
+.ky-lift:hover {
+  box-shadow: 0 6px 20px rgba(31, 34, 28, 0.1);
+  border-color: #dad5c6;
+}
+.ky-btn {
+  transition: filter 0.15s, transform 0.1s, background 0.15s, color .25s cubic-bezier(.2,.7,.2,1);
+}
+.ky-btn:hover {
+  filter: brightness(1.05);
+}
+.ky-btn:active {
+  transform: translateY(1px);
+}
+.ky-row {
+  transition: background 0.12s, color .25s cubic-bezier(.2,.7,.2,1), border-color .25s cubic-bezier(.2,.7,.2,1);
+}
+.ky-row:hover {
+  background: #faf8f2;
+}
+.ky-nav:hover {
+  background: #f1eee4;
+}
+.ky-link:hover {
+  color: #5e7048;
+}
+.ky-dark .ky-row:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+.ky-dark .ky-nav:hover {
+  background: rgba(255, 255, 255, 0.055);
+}
+.ky-dark .ky-link:hover {
+  color: #a7f3c0;
+}
+.ky-dark .ky-lift:hover {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+@keyframes kyView {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kyRing {
+  from {
+    stroke-dashoffset: var(--circ);
+  }
+  to {
+    stroke-dashoffset: var(--off);
+  }
+}
+@keyframes kyPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(139, 158, 111, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(139, 158, 111, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(139, 158, 111, 0);
+  }
+}
+@keyframes kyToast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@keyframes kyRise {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kyShimmer {
+  0% {
+    background-position: -260px 0;
+  }
+  100% {
+    background-position: calc(260px + 100%) 0;
+  }
+}
+@keyframes kyPulseTile {
+  0% {
+    box-shadow: 0 0 0 0 rgba(139, 158, 111, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(139, 158, 111, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(139, 158, 111, 0);
+  }
+}
+.ky-shim {
+  background: linear-gradient(90deg, #f1eee4 25%, #fbf9f2 50%, #f1eee4 75%);
+  background-size: 260px 100%;
+  animation: kyShimmer 1.15s ease-in-out infinite;
+}
+@keyframes kymapDash {
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+@keyframes kyPop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kyFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ky-dark .ky-shim {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.06) 75%);
+  background-size: 260px 100%;
+}
