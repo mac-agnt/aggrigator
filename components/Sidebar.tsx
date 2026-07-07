@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useKeyos, type Module } from "@/lib/store";
 import { Logo } from "./Logo";
+import { startDemoTour } from "./DemoTour";
 import {
   DashboardIcon,
   ShipIcon,
@@ -126,6 +127,33 @@ export function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean;
       </nav>
 
       <div style={{ flex: 1 }} />
+
+      <button
+        className="ky-btn"
+        onClick={() => {
+          startDemoTour();
+          onClose?.();
+        }}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 9,
+          width: "100%",
+          height: 38,
+          marginBottom: 12,
+          padding: "0 12px",
+          border: `1px solid ${T.cardBd}`,
+          borderRadius: 10,
+          background: T.card,
+          color: T.sub,
+          fontWeight: 600,
+          fontSize: 13,
+          cursor: "pointer",
+        }}
+      >
+        <DashboardIcon size={15} />
+        Demo
+      </button>
 
       <div
         className="ky-lift"

@@ -6,6 +6,7 @@ import { useKeyos } from "@/lib/store";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { Toast } from "./Toast";
+import { DemoTour } from "./DemoTour";
 import { Dashboard } from "./views/Dashboard";
 import { Ship } from "./views/Ship";
 import { Shipments } from "./views/Shipments";
@@ -68,6 +69,7 @@ export function AppShell() {
           </main>
         </div>
       </div>
+      <DemoTour />
       <Toast />
     </div>
   );
