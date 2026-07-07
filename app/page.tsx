@@ -1,10 +1,5 @@
-import { KeyosProvider } from "@/lib/store";
-import { AppShell } from "@/components/AppShell";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return (
-    <KeyosProvider>
-      <AppShell />
-    </KeyosProvider>
-  );
+  redirect("/dashboard");
 }

@@ -30,6 +30,25 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.ky-auth-shell {
+  grid-template-columns: minmax(0, 1.06fr) minmax(390px, 0.94fr);
+}
+
+.ky-auth-mobile-logo {
+  display: none;
+  margin-bottom: 36px;
+}
+
+@media (max-width: 899px) {
+  .ky-auth-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ky-auth-mobile-logo {
+    display: block;
+  }
+}
+
 .ky-in:focus {
   outline: none;
   border-color: #8b9e6f;
