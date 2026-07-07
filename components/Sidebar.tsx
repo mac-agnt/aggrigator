@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { useKeyos, type Module } from "@/lib/store";
 import { Logo } from "./Logo";
 import {
@@ -33,7 +34,14 @@ const GAP = 8;
 
 export function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean; onClose?: () => void }) {
   const { T, dark, state, setModule, toggleTheme } = useKeyos();
+  const router = useRouter();
   const activeIndex = NAV_ITEMS.findIndex((n) => n.key === state.module);
+
+  async function signOut() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.replace("/login");
+    router.refresh();
+  }
 
   return (
     <>
@@ -211,7 +219,26 @@ export function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean;
         >
           <MoonIcon />
         </button>
-        <ChevronUpDownIcon />
+        <button
+          className="ky-btn"
+          onClick={signOut}
+          title="Sign out"
+          style={{
+            width: 30,
+            height: 30,
+            flex: "none",
+            border: `1px solid ${T.cardBd}`,
+            borderRadius: 8,
+            background: T.chip,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            color: T.sub,
+          }}
+        >
+          <ChevronUpDownIcon />
+        </button>
       </div>
     </aside>
     </>

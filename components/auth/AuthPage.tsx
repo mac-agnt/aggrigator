@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "@/components/Logo";
 import { ArrowRightIcon, CheckIcon, ShipmentsIcon, SwapIcon } from "@/components/icons";
@@ -85,10 +86,38 @@ function Metric({ label, value }: { label: string; value: string }) {
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const router = useRouter();
   const copy = authCopy[mode];
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    router.push("/dashboard");
+    setError("");
+    setSubmitting(true);
+
+    const form = new FormData(event.currentTarget);
+    const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: form.get("name"),
+        business: form.get("business"),
+        email: form.get("email"),
+        password: form.get("password"),
+      }),
+    });
+
+    const payload = await response.json().catch(() => ({}));
+    setSubmitting(false);
+
+    if (!response.ok) {
+      setError(payload.error || "Something went wrong. Please try again.");
+      return;
+    }
+
+    const next = new URLSearchParams(window.location.search).get("next");
+    router.replace(next && next.startsWith("/") ? next : "/dashboard");
+    router.refresh();
   }
 
   return (
@@ -225,6 +254,24 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                 <Field label="Email" type="email" name="email" placeholder="john@runstudio.ie" autoComplete="email" />
                 <Field label="Password" type="password" name="password" placeholder="Enter your password" autoComplete={mode === "login" ? "current-password" : "new-password"} />
 
+                {error && (
+                  <div
+                    role="alert"
+                    aria-live="polite"
+                    style={{
+                      border: `1px solid ${T.error}`,
+                      borderRadius: 14,
+                      background: T.errorSoft,
+                      color: T.errorTx,
+                      padding: "12px 14px",
+                      fontSize: 13,
+                      lineHeight: 1.45,
+                    }}
+                  >
+                    {error}
+                  </div>
+                )}
+
                 {mode === "login" && (
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, color: T.sub, fontSize: 13 }}>
                     <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -240,6 +287,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                 <button
                   type="submit"
                   className="ky-btn"
+                  disabled={submitting}
                   style={{
                     height: 50,
                     border: 0,
@@ -252,11 +300,12 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 9,
-                    cursor: "pointer",
+                    cursor: submitting ? "not-allowed" : "pointer",
+                    opacity: submitting ? 0.72 : 1,
                     marginTop: 4,
                   }}
                 >
-                  {copy.button}
+                  {submitting ? "Please wait..." : copy.button}
                   <ArrowRightIcon size={16} strokeWidth={2.6} />
                 </button>
               </form>
