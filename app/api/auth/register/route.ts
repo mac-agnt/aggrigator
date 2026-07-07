@@ -37,10 +37,10 @@ export async function POST(request: Request) {
       passwordHash: hashPassword(password),
     });
 
-    const token = createSessionToken({ userId: id, email, name: fullName });
+    const token = createSessionToken({ userId: id, email, name: fullName, business: businessName });
     setSessionCookie(cookies(), token);
 
-    return NextResponse.json({ user: { id, email, name: fullName } }, { status: 201 });
+    return NextResponse.json({ user: { id, email, name: fullName, business: businessName } }, { status: 201 });
   } catch (error) {
     console.error("Registration failed", error);
     return NextResponse.json({ error: "Registration is unavailable right now." }, { status: 500 });

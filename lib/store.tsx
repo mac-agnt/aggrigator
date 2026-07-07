@@ -173,8 +173,23 @@ const KeyosContext = createContext<KeyosContextValue | null>(null);
 
 let bookingSeq = 204820;
 
-export function KeyosProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<KeyosState>(initialState);
+export function KeyosProvider({
+  children,
+  account,
+}: {
+  children: React.ReactNode;
+  account?: Partial<AccountInfo>;
+}) {
+  const [state, setState] = useState<KeyosState>(() => ({
+    ...initialState,
+    account: {
+      ...initialState.account,
+      ...account,
+    },
+    paymentMethods: initialState.paymentMethods.map((method) =>
+      method.kind === "paypal" && account?.email ? { ...method, detail: account.email } : method
+    ),
+  }));
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const dark = state.theme === "dark";

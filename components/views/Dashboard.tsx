@@ -53,6 +53,7 @@ export function Dashboard() {
   const { T, dark, state, setModule } = useKeyos();
   const count = useCountUp();
   const { greeting, dateStr } = useGreeting();
+  const firstName = state.account.fullName.trim().split(/\s+/)[0] || "there";
 
   const st = {
     parcels: Math.round(24 * count),
@@ -97,7 +98,7 @@ export function Dashboard() {
 
         <div style={{ position: "relative", zIndex: 2, padding: "126px 28px 16px" }}>
           <div style={{ fontSize: 28, lineHeight: 1.12, fontWeight: 700, letterSpacing: "-.02em", color: T.text }}>
-            {greeting}, John
+            {greeting}, {firstName}
           </div>
           <div style={{ fontSize: 14, color: T.sub, margin: "7px 0 18px" }}>{dateStr}</div>
 

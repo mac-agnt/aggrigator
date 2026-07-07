@@ -13,7 +13,13 @@ export default function DashboardPage() {
   }
 
   return (
-    <KeyosProvider>
+    <KeyosProvider
+      account={{
+        fullName: session.name,
+        email: session.email,
+        business: session.business || "",
+      }}
+    >
       <AppShell />
     </KeyosProvider>
   );

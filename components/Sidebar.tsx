@@ -196,7 +196,7 @@ export function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean;
             {state.account.fullName}
           </div>
           <div style={{ fontSize: 11, color: "#83867A", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            Run Studio
+            {state.account.business || state.account.email}
           </div>
         </div>
         <button
