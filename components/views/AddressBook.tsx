@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useKeyos } from "@/lib/store";
 import { CONTACTS, CARRIER_DEFS } from "@/lib/data";
+import { loadContacts, upsertContact, deleteContact } from "@/lib/db";
 import type { Contact, ContactTag } from "@/lib/types";
 import type { ThemeTokens } from "@/lib/theme";
 import { PlusIcon } from "../icons";
@@ -26,6 +27,12 @@ const TAG_COLOR: Record<ContactTag, string> = {
 export function AddressBook() {
   const { T, showToast } = useKeyos();
   const [contacts, setContacts] = useState<Contact[]>(CONTACTS);
+
+  useEffect(() => {
+    void loadContacts().then((cs) => {
+      if (cs) setContacts(cs);
+    });
+  }, []);
   const [query, setQuery] = useState("");
   const [tagFilter, setTagFilter] = useState<"all" | ContactTag>("all");
   const [favOnly, setFavOnly] = useState(false);
@@ -49,17 +56,21 @@ export function AddressBook() {
   }, [contacts, query, tagFilter, favOnly]);
 
   const toggleFavorite = (id: string) => {
+    const current = contacts.find((c) => c.id === id);
+    if (current) void upsertContact({ ...current, favorite: !current.favorite });
     setContacts((cs) => cs.map((c) => (c.id === id ? { ...c, favorite: !c.favorite } : c)));
     setSelected((s) => (s && s.id === id ? { ...s, favorite: !s.favorite } : s));
   };
 
   const removeContact = (id: string) => {
+    void deleteContact(id);
     setContacts((cs) => cs.filter((c) => c.id !== id));
     setSelected(null);
     showToast("Contact removed");
   };
 
   const updateContact = (c: Contact) => {
+    void upsertContact(c);
     setContacts((cs) => cs.map((x) => (x.id === c.id ? c : x)));
     setSelected((s) => (s && s.id === c.id ? c : s));
     setEditing(null);
@@ -221,6 +232,7 @@ export function AddressBook() {
           T={T}
           onClose={() => setAddOpen(false)}
           onSubmit={(c) => {
+            void upsertContact(c);
             setContacts((cs) => [c, ...cs]);
             setAddOpen(false);
             showToast(`${c.name} added to address book`);

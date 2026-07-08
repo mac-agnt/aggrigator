@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, useEffect, useRef } from "react";
 import { getTheme, type ThemeTokens } from "./theme";
 import { SEED_SHIPMENTS } from "./data";
+import * as db from "./db";
 import type { Quote, Shipment } from "./types";
 import type { SortMode, SpeedFilter } from "./rates";
 
@@ -180,6 +181,26 @@ export function KeyosProvider({ children }: { children: React.ReactNode }) {
   const dark = state.theme === "dark";
   const T = useMemo(() => getTheme(state.theme), [state.theme]);
 
+  // Hydrate from Supabase once on mount; seeds stay in place when it's
+  // unconfigured or unreachable. Ref guard keeps StrictMode's double
+  // effect run from hydrating (and seeding) twice.
+  const hydrated = useRef(false);
+  useEffect(() => {
+    if (hydrated.current) return;
+    hydrated.current = true;
+    void db.hydrate(initialState.paymentMethods).then(({ shipments, paymentMethods, profile }) => {
+      setState((s) => ({
+        ...s,
+        shipments: shipments ?? s.shipments,
+        paymentMethods: paymentMethods ?? s.paymentMethods,
+        account: { ...s.account, ...(profile?.account ?? {}) },
+        prefs: { ...s.prefs, ...((profile?.prefs as Partial<KeyosState["prefs"]>) ?? {}) },
+        conn: { ...s.conn, ...(profile?.conn ?? {}) },
+        statementPaid: profile?.statementPaid ?? s.statementPaid,
+      }));
+    });
+  }, []);
+
   const setModule = useCallback((m: Module) => setState((s) => ({ ...s, module: m })), []);
   const setShipmentsTab = useCallback((t: ShipmentsTab) => setState((s) => ({ ...s, shipmentsTab: t })), []);
   const setTrackingId = useCallback((id: string) => setState((s) => ({ ...s, trackingId: id })), []);
@@ -225,36 +246,35 @@ export function KeyosProvider({ children }: { children: React.ReactNode }) {
 
   const bookRate = useCallback(
     (carrier: string, service: string, price: number) => {
-      setState((s) => {
-        const id = `KY${Math.floor(bookingSeq + Math.random() * 4)}`;
-        bookingSeq += 4;
-        const payLabel = s.payMode === "now" ? "Paid now" : "Ship now, settle month-end";
-        const shipment: Shipment & { payLabel: string; costStr: string } = {
-          id,
-          name: "New recipient",
-          to: s.quote.dest || "Dublin",
-          eircode: "",
-          carrier,
-          service,
-          status: "booked" as Shipment["status"],
-          cost: price,
-          financed: s.payMode === "monthend",
-          date: "Today",
-          eta: "2–3 days",
-          weight: `${s.quote.weight || "1"} kg`,
-          payLabel,
-          costStr: `€${price.toFixed(2)}`,
-        };
-        return {
-          ...s,
-          shipments: [shipment, ...s.shipments],
-          lastShipment: shipment,
-          booked: true,
-        };
-      });
+      const id = `KY${Math.floor(bookingSeq + Math.random() * 4)}`;
+      bookingSeq += 4;
+      const payLabel = state.payMode === "now" ? "Paid now" : "Ship now, settle month-end";
+      const shipment: Shipment & { payLabel: string; costStr: string } = {
+        id,
+        name: "New recipient",
+        to: state.quote.dest || "Dublin",
+        eircode: "",
+        carrier,
+        service,
+        status: "booked" as Shipment["status"],
+        cost: price,
+        financed: state.payMode === "monthend",
+        date: "Today",
+        eta: "2–3 days",
+        weight: `${state.quote.weight || "1"} kg`,
+        payLabel,
+        costStr: `€${price.toFixed(2)}`,
+      };
+      setState((s) => ({
+        ...s,
+        shipments: [shipment, ...s.shipments],
+        lastShipment: shipment,
+        booked: true,
+      }));
+      void db.insertShipment(shipment);
       showToast("Shipment booked · label ready");
     },
-    [showToast]
+    [state.payMode, state.quote, showToast]
   );
 
   const shipAnother = useCallback(
@@ -268,63 +288,74 @@ export function KeyosProvider({ children }: { children: React.ReactNode }) {
   );
 
   const toggleConn = useCallback(
-    (key: string) => setState((s) => ({ ...s, conn: { ...s.conn, [key]: !s.conn[key] } })),
-    []
+    (key: string) => {
+      const conn = { ...state.conn, [key]: !state.conn[key] };
+      setState((s) => ({ ...s, conn }));
+      void db.saveProfile({ conn });
+    },
+    [state.conn]
   );
 
   const setPref = useCallback(
-    <K extends keyof KeyosState["prefs"]>(key: K, value: KeyosState["prefs"][K]) =>
-      setState((s) => ({ ...s, prefs: { ...s.prefs, [key]: value } })),
-    []
+    <K extends keyof KeyosState["prefs"]>(key: K, value: KeyosState["prefs"][K]) => {
+      const prefs = { ...state.prefs, [key]: value };
+      setState((s) => ({ ...s, prefs }));
+      void db.saveProfile({ prefs });
+    },
+    [state.prefs]
   );
 
   const payStatement = useCallback(() => {
     setState((s) => ({ ...s, statementPaid: true }));
+    void db.saveProfile({ statementPaid: true });
     showToast("Statement settled · €740.00");
   }, [showToast]);
 
   const saveAccount = useCallback(
     (patch: Partial<AccountInfo>) => {
-      setState((s) => ({ ...s, account: { ...s.account, ...patch } }));
+      const account = { ...state.account, ...patch };
+      setState((s) => ({ ...s, account }));
+      void db.saveProfile({ account });
       showToast("Account details saved");
     },
-    [showToast]
+    [state.account, showToast]
   );
 
   const addPaymentMethod = useCallback(
     (pm: Omit<PaymentMethod, "id">) => {
       const id = `pm_${Math.random().toString(36).slice(2, 9)}`;
-      setState((s) => {
-        // First method added is always primary; otherwise honour the incoming flag
-        // and demote the others so exactly one primary survives.
-        const makePrimary = pm.primary || s.paymentMethods.length === 0;
-        const existing = makePrimary ? s.paymentMethods.map((m) => ({ ...m, primary: false })) : s.paymentMethods;
-        return { ...s, paymentMethods: [...existing, { ...pm, id, primary: makePrimary }] };
-      });
+      // First method added is always primary; otherwise honour the incoming flag
+      // and demote the others so exactly one primary survives.
+      const makePrimary = pm.primary || state.paymentMethods.length === 0;
+      const existing = makePrimary ? state.paymentMethods.map((m) => ({ ...m, primary: false })) : state.paymentMethods;
+      const next = [...existing, { ...pm, id, primary: makePrimary }];
+      setState((s) => ({ ...s, paymentMethods: next }));
+      void db.replacePaymentMethods(next);
       showToast(`${pm.brand} ${pm.kind === "card" ? "card" : "account"} added`);
     },
-    [showToast]
+    [state.paymentMethods, showToast]
   );
 
   const setPrimaryPayment = useCallback(
     (id: string) => {
-      setState((s) => ({ ...s, paymentMethods: s.paymentMethods.map((m) => ({ ...m, primary: m.id === id })) }));
+      const next = state.paymentMethods.map((m) => ({ ...m, primary: m.id === id }));
+      setState((s) => ({ ...s, paymentMethods: next }));
+      void db.replacePaymentMethods(next);
       showToast("Primary payment method updated");
     },
-    [showToast]
+    [state.paymentMethods, showToast]
   );
 
   const removePaymentMethod = useCallback(
     (id: string) => {
-      setState((s) => {
-        const remaining = s.paymentMethods.filter((m) => m.id !== id);
-        // If the primary was removed, promote the first remaining method.
-        if (remaining.length && !remaining.some((m) => m.primary)) remaining[0] = { ...remaining[0], primary: true };
-        return { ...s, paymentMethods: remaining };
-      });
+      const remaining = state.paymentMethods.filter((m) => m.id !== id);
+      // If the primary was removed, promote the first remaining method.
+      if (remaining.length && !remaining.some((m) => m.primary)) remaining[0] = { ...remaining[0], primary: true };
+      setState((s) => ({ ...s, paymentMethods: remaining }));
+      void db.replacePaymentMethods(remaining);
       showToast("Payment method removed");
     },
-    [showToast]
+    [state.paymentMethods, showToast]
   );
 
   const viewKey = `${state.module}-${state.shipmentsTab}-${state.financeTab}-${state.settingsTab}`;

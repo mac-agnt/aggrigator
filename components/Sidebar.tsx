@@ -3,6 +3,8 @@
 import { motion } from "framer-motion";
 import { useKeyos, type Module } from "@/lib/store";
 import { Logo } from "./Logo";
+import { signOut } from "./AuthGate";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import {
   DashboardIcon,
   ShipIcon,
@@ -211,6 +213,32 @@ export function Sidebar({ mobileOpen = false, onClose }: { mobileOpen?: boolean;
         >
           <MoonIcon />
         </button>
+        {isSupabaseConfigured && (
+          <button
+            className="ky-btn"
+            title="Sign out"
+            onClick={() => void signOut()}
+            style={{
+              width: 30,
+              height: 30,
+              flex: "none",
+              border: `1px solid ${T.cardBd}`,
+              borderRadius: 8,
+              background: T.chip,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              color: T.sub,
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        )}
         <ChevronUpDownIcon />
       </div>
     </aside>

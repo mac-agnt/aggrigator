@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useKeyos } from "@/lib/store";
 import { PRESETS, DAY_META, geocode } from "@/lib/data";
-import { chargeable, computeRates, groupRates, bestTags, routeShippedFor, dayStripPrices, round2 } from "@/lib/rates";
+import { chargeable, groupRates, bestTags, routeShippedFor, round2 } from "@/lib/rates";
+import { useRates } from "@/lib/useRates";
 import type { SortMode, SpeedFilter } from "@/lib/rates";
 import { CarrierLogo } from "../CarrierLogo";
 import { CountUp } from "../CountUp";
@@ -98,17 +99,10 @@ export function Ship() {
   const geo = useMemo(() => geocode(quote.dest), [quote.dest]);
   const destMissing = !quote.dest.trim();
 
-  const { rows } = useMemo(
-    () => computeRates({ quote, shipDay, conn: state.conn, carrierFilter, filterSpeed, sort }),
-    [quote, shipDay, state.conn, carrierFilter, filterSpeed, sort]
-  );
+  const { rows, dayStrip: dayPrices, note: ratesNote } = useRates({ quote, shipDay, conn: state.conn, carrierFilter, filterSpeed, sort });
   const groups = useMemo(() => groupRates(rows), [rows]);
   const tags = useMemo(() => bestTags(rows), [rows]);
   const routeShipped = routeShippedFor(geo.region);
-  const dayPrices = useMemo(
-    () => dayStripPrices(quote, state.conn, carrierFilter, filterSpeed),
-    [quote, state.conn, carrierFilter, filterSpeed]
-  );
   const cheapestDay = dayPrices.reduce<number>(
     (best: number, p, i) => (p !== null && (best === -1 || p < (dayPrices[best] ?? Infinity)) ? i : best),
     -1
@@ -491,6 +485,11 @@ export function Ship() {
                     <UsersIcon size={13} />
                     {routeShipped} shipped this route this week
                   </span>
+                  {ratesNote && (
+                    <span style={{ fontSize: 11, color: T.sub, background: T.chip, border: `1px solid ${T.cardBd}`, borderRadius: 6, padding: "3px 8px" }}>
+                      {ratesNote}
+                    </span>
+                  )}
                 </div>
                 <div style={{ display: "flex", background: T.track, borderRadius: 10, padding: 3, flex: "none" }}>
                   {(["monthend", "now"] as const).map((m) => (

@@ -2,7 +2,6 @@ import type { CarrierDef, Shipment, GeocodeResult, Contact } from "./types";
 
 export const CARRIERS: CarrierDef[] = [
   { carrier: "An Post", brand: "An Post", service: "Standard Post", key: "anpost", color: "#00843D", group: "domestic", regions: ["ireland", "uk"], base: 4.2, perkg: 1.05, days: 3, eta: "2–3 days", list: 6.9, reliability: 96, rating: 4.4, track: "good", insured: false },
-  { carrier: "Fastway", brand: "Fastway", service: "Economy Courier", key: "fastway", color: "#F58220", group: "domestic", regions: ["ireland"], base: 3.8, perkg: 0.95, days: 4, eta: "3–4 days", list: 6.2, reliability: 92, rating: 4.0, track: "basic", insured: false },
   { carrier: "InPost", brand: "InPost", service: "Locker to Door", key: "inpost", color: "#E20A16", group: "domestic", regions: ["ireland", "uk"], base: 3.6, perkg: 0.9, days: 2, eta: "1–2 days", list: 5.9, reliability: 94, rating: 4.2, track: "good", insured: false },
   { carrier: "DPD", brand: "DPD", service: "Classic", key: "dpd", color: "#D6001C", group: "domestic", regions: ["ireland", "uk", "europe"], base: 6.4, perkg: 1.3, days: 2, eta: "1–2 days", list: 9.9, reliability: 97, rating: 4.5, track: "live", insured: true },
   { carrier: "GLS", brand: "GLS", service: "Business Parcel", key: "gls", color: "#C79A00", group: "domestic", regions: ["ireland", "uk", "europe"], base: 5.8, perkg: 1.2, days: 2, eta: "1–2 days", list: 8.9, reliability: 95, rating: 4.3, track: "good", insured: true },
@@ -198,7 +197,6 @@ export const CARRIER_DEFS = [
   { key: "anpost", name: "An Post", sub: "Standard & registered post", color: "#00843D" },
   { key: "dpd", name: "DPD", sub: "Next day & express", color: "#D6001C" },
   { key: "gls", name: "GLS", sub: "Business parcels", color: "#C79A00" },
-  { key: "fastway", name: "Fastway", sub: "Economy courier", color: "#F58220" },
   { key: "inpost", name: "InPost", sub: "Locker to door", color: "#E20A16" },
   { key: "nightline", name: "Nightline", sub: "Next day domestic", color: "#E4002B" },
   { key: "ups", name: "UPS", sub: "Express saver worldwide", color: "#5A3B1E" },
