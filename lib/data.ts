@@ -15,6 +15,25 @@ export const CARRIERS: CarrierDef[] = [
   { carrier: "FedEx", brand: "FedEx", service: "International Priority", key: "fedex", color: "#4D148C", group: "intl", regions: ["europe", "us"], base: 15.8, perkg: 2.6, days: 2, eta: "2–4 days", list: 24.9, reliability: 98, rating: 4.6, track: "live", insured: true },
 ];
 
+// Haulier / freight-forwarder network powering the Ship page (B2B).
+// Pallets, groupage and containers — not courier parcels.
+export const FREIGHT_CARRIERS: CarrierDef[] = [
+  { carrier: "Nolan Transport", brand: "Nolan Transport", service: "Full-load haulage", key: "nolan", color: "#C8102E", group: "domestic", regions: ["ireland", "uk", "europe"], base: 85, perkg: 0.9, days: 2, eta: "1–2 days", list: 120, reliability: 96, rating: 4.5, track: "good", insured: true },
+  { carrier: "Manfreight", brand: "Manfreight", service: "Temperature-controlled", key: "manfreight", color: "#E2001A", group: "domestic", regions: ["ireland", "uk", "europe"], base: 95, perkg: 1.0, days: 2, eta: "1–2 days", list: 135, reliability: 97, rating: 4.6, track: "live", insured: true },
+  { carrier: "Virginia Intl Logistics", brand: "Virginia", service: "Chilled groupage", key: "vil", color: "#0A5D2E", group: "domestic", regions: ["ireland", "uk", "europe"], base: 78, perkg: 0.85, days: 3, eta: "2–3 days", list: 110, reliability: 95, rating: 4.4, track: "good", insured: true },
+  { carrier: "Wexford Pallet Express", brand: "Wexford Pallet", service: "Domestic pallet network", key: "wexpallet", color: "#F58220", group: "domestic", regions: ["ireland"], base: 42, perkg: 0.55, days: 1, eta: "Next day", list: 70, reliability: 94, rating: 4.2, track: "good", insured: false },
+  { carrier: "Palletways", brand: "Palletways", service: "European pallet network", key: "palletways", color: "#005CA9", group: "express", regions: ["ireland", "uk", "europe"], base: 55, perkg: 0.6, days: 2, eta: "2–3 days", list: 90, reliability: 95, rating: 4.3, track: "good", insured: true },
+  { carrier: "DFDS Logistics", brand: "DFDS", service: "Ro-Ro road freight", key: "dfds", color: "#002E6D", group: "express", regions: ["ireland", "uk", "europe"], base: 110, perkg: 1.1, days: 2, eta: "2–4 days", list: 165, reliability: 96, rating: 4.4, track: "good", insured: true },
+  { carrier: "DSV Road", brand: "DSV", service: "European groupage", key: "dsv", color: "#002664", group: "express", regions: ["ireland", "uk", "europe"], base: 120, perkg: 1.2, days: 3, eta: "3–5 days", list: 180, reliability: 97, rating: 4.5, track: "live", insured: true },
+  { carrier: "DB Schenker", brand: "DB Schenker", service: "Land transport FTL", key: "dbschenker", color: "#CC0000", group: "express", regions: ["uk", "europe"], base: 130, perkg: 1.25, days: 3, eta: "3–5 days", list: 195, reliability: 97, rating: 4.5, track: "live", insured: true },
+  { carrier: "Kuehne+Nagel", brand: "Kuehne+Nagel", service: "Groupage & FTL", key: "kuehnenagel", color: "#009BDF", group: "express", regions: ["europe"], base: 140, perkg: 1.3, days: 3, eta: "3–6 days", list: 205, reliability: 98, rating: 4.6, track: "live", insured: true },
+  { carrier: "Maersk", brand: "Maersk", service: "Ocean freight FCL", key: "maersk", color: "#42B0D5", group: "intl", regions: ["uk", "europe", "us", "asia"], base: 640, perkg: 0.4, days: 18, eta: "14–24 days", list: 900, reliability: 98, rating: 4.6, track: "live", insured: true },
+  { carrier: "MSC", brand: "MSC", service: "Container shipping", key: "msc", color: "#0A2C6E", group: "intl", regions: ["europe", "us", "asia"], base: 610, perkg: 0.38, days: 20, eta: "16–26 days", list: 860, reliability: 97, rating: 4.4, track: "good", insured: true },
+  { carrier: "CMA CGM", brand: "CMA CGM", service: "Sea freight LCL/FCL", key: "cmacgm", color: "#003C71", group: "intl", regions: ["europe", "us", "asia"], base: 630, perkg: 0.42, days: 19, eta: "15–25 days", list: 880, reliability: 97, rating: 4.5, track: "live", insured: true },
+  { carrier: "Emirates SkyCargo", brand: "Emirates SkyCargo", service: "Air freight", key: "emiratescargo", color: "#D71921", group: "intl", regions: ["europe", "us", "asia"], base: 320, perkg: 3.2, days: 4, eta: "3–6 days", list: 470, reliability: 98, rating: 4.7, track: "live", insured: true },
+  { carrier: "DHL Global Forwarding", brand: "DHL Global Forwarding", service: "Air & ocean freight", key: "dhlgf", color: "#D40511", group: "intl", regions: ["ireland", "uk", "europe", "us", "asia"], base: 280, perkg: 3.0, days: 5, eta: "4–7 days", list: 420, reliability: 98, rating: 4.6, track: "live", insured: true },
+];
+
 export const DAY_FACTORS = [1.0, 0.97, 0.93, 1.05, 0.9, 0.99, 1.02];
 export const DAY_META = [
   { label: "Today", date: "3 Jul" },
@@ -27,10 +46,10 @@ export const DAY_META = [
 ];
 
 export const PRESETS = [
-  { label: "Envelope", note: "25×18×3cm", length: 25, width: 18, height: 3 },
-  { label: "Small box", note: "30×22×10cm", length: 30, width: 22, height: 10 },
-  { label: "Medium", note: "40×30×20cm", length: 40, width: 30, height: 20 },
-  { label: "Large", note: "60×40×30cm", length: 60, width: 40, height: 30 },
+  { label: "Half pallet", note: "80×120×80cm", length: 120, width: 80, height: 80 },
+  { label: "Full pallet", note: "120×100×160cm", length: 120, width: 100, height: 160 },
+  { label: "20ft container", note: "6.0×2.35×2.39m", length: 600, width: 235, height: 239 },
+  { label: "40ft container", note: "12.0×2.35×2.39m", length: 1200, width: 235, height: 239 },
 ];
 
 export const SEED_SHIPMENTS: Shipment[] = [
@@ -158,19 +177,24 @@ export const SIMPLE_ICON_CARRIER_LOGOS: Record<string, string> = {
   ups: "ups",
   dhl: "dhl",
   dhlpaket: "dhl",
+  dhlgf: "dhl",
   fedex: "fedex",
   usps: "usps",
+  maersk: "maersk",
+  dbschenker: "dbschenker",
 };
+
+const ALL_CARRIER_DEFS: CarrierDef[] = [...CARRIERS, ...FREIGHT_CARRIERS];
 
 export function carrierKeyByName(name: string): string {
   const q = name.toLowerCase();
-  const found = CARRIERS.find((c) => c.carrier.toLowerCase() === q || c.brand.toLowerCase() === q);
+  const found = ALL_CARRIER_DEFS.find((c) => c.carrier.toLowerCase() === q || c.brand.toLowerCase() === q);
   return found?.key ?? q.replace(/\s+/g, "").slice(0, 8);
 }
 
 export function carrierColorByName(name: string): string {
   const key = carrierKeyByName(name);
-  const found = CARRIERS.find((c) => c.key === key);
+  const found = ALL_CARRIER_DEFS.find((c) => c.key === key);
   return found?.color ?? "#6E7266";
 }
 
@@ -194,38 +218,32 @@ export const STEP_DEFS = [
   { label: "Delivered", place: "{destination}" },
 ];
 
+// Haulier / freight network — Irish-based hauliers first, then UK & European
+// road freight, pallet networks and container / sea lines.
 export const CARRIER_DEFS = [
-  { key: "anpost", name: "An Post", sub: "Standard & registered post", color: "#00843D" },
-  { key: "dpd", name: "DPD", sub: "Next day & express", color: "#D6001C" },
-  { key: "gls", name: "GLS", sub: "Business parcels", color: "#C79A00" },
-  { key: "fastway", name: "Fastway", sub: "Economy courier", color: "#F58220" },
-  { key: "inpost", name: "InPost", sub: "Locker to door", color: "#E20A16" },
-  { key: "nightline", name: "Nightline", sub: "Next day domestic", color: "#E4002B" },
-  { key: "ups", name: "UPS", sub: "Express saver worldwide", color: "#5A3B1E" },
-  { key: "dhl", name: "DHL", sub: "Express worldwide", color: "#FFCC00" },
-  { key: "fedex", name: "FedEx", sub: "International priority", color: "#4D148C" },
-  { key: "tnt", name: "TNT", sub: "Euro road network", color: "#FF6200" },
-  { key: "evri", name: "Evri", sub: "UK parcel delivery", color: "#631E78" },
-  { key: "parcelforce", name: "Parcelforce", sub: "UK worldwide express", color: "#003D7C" },
-  { key: "yodel", name: "Yodel", sub: "UK next day", color: "#6B2C91" },
-  { key: "royalmail", name: "Royal Mail", sub: "UK tracked & signed", color: "#DC241F" },
-  { key: "amazonlogistics", name: "Amazon Logistics", sub: "Marketplace fulfilment", color: "#FF9900" },
-  { key: "usps", name: "USPS", sub: "US postal service", color: "#004B87" },
-  { key: "correos", name: "Correos", sub: "Spain national post", color: "#FFCD00" },
-  { key: "colissimo", name: "Colissimo", sub: "France home delivery", color: "#003399" },
-  { key: "dhlpaket", name: "DHL Paket", sub: "Germany parcel network", color: "#FFCC00" },
-  { key: "postnl", name: "PostNL", sub: "Netherlands & Belgium", color: "#FF6600" },
-  { key: "bpost", name: "Bpost", sub: "Belgium national post", color: "#FFD400" },
-  { key: "aramex", name: "Aramex", sub: "Middle East & global", color: "#B7202E" },
-  { key: "australiapost", name: "Australia Post", sub: "Australia domestic", color: "#DC1928" },
-  { key: "canadapost", name: "Canada Post", sub: "Canada domestic", color: "#E30022" },
-  { key: "sfexpress", name: "SF Express", sub: "China & Asia express", color: "#4C1D95" },
-  { key: "postnord", name: "PostNord", sub: "Nordics domestic", color: "#0066B3" },
-  { key: "swisspost", name: "Swiss Post", sub: "Switzerland domestic", color: "#FFCC00" },
-  { key: "purolator", name: "Purolator", sub: "Canada express", color: "#8B0000" },
-  { key: "bluedart", name: "Blue Dart", sub: "India domestic", color: "#003DA5" },
-  { key: "japanpost", name: "Japan Post", sub: "Japan domestic", color: "#DC000C" },
-  { key: "chinapost", name: "China Post", sub: "China domestic", color: "#00713C" },
+  { key: "nolan", name: "Nolan Transport", sub: "Full-load haulage · New Ross", color: "#C8102E" },
+  { key: "manfreight", name: "Manfreight", sub: "Temperature-controlled · Cork", color: "#E2001A" },
+  { key: "vil", name: "Virginia Intl Logistics", sub: "Chilled groupage · Cavan", color: "#0A5D2E" },
+  { key: "montgomery", name: "Montgomery Transport", sub: "Curtainside & FTL · Belfast", color: "#004B8D" },
+  { key: "woodside", name: "Woodside Logistics", sub: "Road freight · Ballynure", color: "#B01116" },
+  { key: "corcoran", name: "Corcoran Freight", sub: "Ireland–Europe road · Cork", color: "#1D4E89" },
+  { key: "ballink", name: "Ballymena Freight", sub: "General haulage · Antrim", color: "#0F5132" },
+  { key: "wexpallet", name: "Wexford Pallet Express", sub: "Domestic pallet network", color: "#F58220" },
+  { key: "palletways", name: "Palletways Ireland", sub: "European pallet network", color: "#005CA9" },
+  { key: "fortec", name: "Fortec Distribution", sub: "UK & IE pallet network", color: "#E30613" },
+  { key: "dfds", name: "DFDS Logistics", sub: "Ro-Ro road freight", color: "#002E6D" },
+  { key: "stena", name: "Stena Line Freight", sub: "Irish Sea ferry freight", color: "#003D6B" },
+  { key: "icg", name: "Eucon", sub: "Irish Sea container line", color: "#00693E" },
+  { key: "dsv", name: "DSV Road", sub: "European groupage", color: "#002664" },
+  { key: "dbschenker", name: "DB Schenker", sub: "Land transport FTL", color: "#CC0000" },
+  { key: "kuehnenagel", name: "Kuehne+Nagel", sub: "Groupage & FTL", color: "#009BDF" },
+  { key: "dachser", name: "DACHSER", sub: "European road logistics", color: "#0090D4" },
+  { key: "xpo", name: "XPO Logistics", sub: "Pan-European transport", color: "#DA291C" },
+  { key: "geodis", name: "GEODIS", sub: "Road & groupage Europe", color: "#003B71" },
+  { key: "maersk", name: "Maersk", sub: "Ocean freight FCL", color: "#42B0D5" },
+  { key: "msc", name: "MSC", sub: "Container shipping", color: "#0A2C6E" },
+  { key: "cmacgm", name: "CMA CGM", sub: "Sea freight LCL/FCL", color: "#003C71" },
+  { key: "dhlgf", name: "DHL Global Forwarding", sub: "Air & ocean freight", color: "#D40511" },
 ];
 
 export const MARKET_DEFS = [

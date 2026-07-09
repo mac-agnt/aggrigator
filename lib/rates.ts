@@ -1,4 +1,4 @@
-import { CARRIERS, DAY_FACTORS, ROUTE_SHIPPED, geocode } from "./data";
+import { FREIGHT_CARRIERS, DAY_FACTORS, ROUTE_SHIPPED, geocode } from "./data";
 import type { Quote, RateRow, CarrierDef } from "./types";
 
 export type SortMode = "value" | "cheapest" | "fastest";
@@ -18,12 +18,8 @@ export function chargeable(q: Quote) {
   return { actual, vol, charge };
 }
 
-const CONNECTABLE_BRANDS: Record<string, string> = {
-  anpost: "anpost",
-  dpd: "dpd",
-  gls: "gls",
-  fastway: "fastway",
-};
+// Freight forwarders are not "connect your courier account" style — all show by default.
+const CONNECTABLE_BRANDS: Record<string, string> = {};
 
 export function enabledCarriers(all: CarrierDef[], conn: Record<string, boolean>): CarrierDef[] {
   return all.filter((c) => {
@@ -53,7 +49,7 @@ export function computeRates({ quote, shipDay, conn, carrierFilter, filterSpeed,
   const geo = geocode(quote.dest);
   const f = DAY_FACTORS[shipDay] ?? 1;
 
-  let pool = regionCarriers(enabledCarriers(CARRIERS, conn), geo.region);
+  let pool = regionCarriers(enabledCarriers(FREIGHT_CARRIERS, conn), geo.region);
   if (carrierFilter !== "all") pool = pool.filter((c) => c.brand.toLowerCase() === carrierFilter);
   if (filterSpeed === "next") pool = pool.filter((c) => c.days <= 1);
   else if (filterSpeed === "fast") pool = pool.filter((c) => c.days <= 2);
@@ -89,9 +85,9 @@ export function bestTags(rows: RateRow[]) {
 
 export function groupRates(rows: RateRow[]) {
   const groups: { key: string; label: string; rows: RateRow[] }[] = [
-    { key: "domestic", label: "Domestic", rows: [] },
-    { key: "express", label: "Express", rows: [] },
-    { key: "intl", label: "International", rows: [] },
+    { key: "domestic", label: "Domestic haulage", rows: [] },
+    { key: "express", label: "European road freight", rows: [] },
+    { key: "intl", label: "Sea & air freight", rows: [] },
   ];
   for (const r of rows) {
     const g = groups.find((g) => g.key === r.group);

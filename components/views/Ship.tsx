@@ -32,10 +32,10 @@ const SORT_OPTIONS: { key: SortMode; label: string }[] = [
 ];
 
 const SPEED_OPTIONS: { key: SpeedFilter; label: string }[] = [
-  { key: "any", label: "Any speed" },
+  { key: "any", label: "Any transit" },
   { key: "next", label: "Next day" },
-  { key: "fast", label: "≤2 days" },
-  { key: "eco", label: "3+ days" },
+  { key: "fast", label: "Express ≤2d" },
+  { key: "eco", label: "Economy 3d+" },
 ];
 
 function pillButton(active: boolean, T: ReturnType<typeof useKeyos>["T"]) {
@@ -54,9 +54,9 @@ function pillButton(active: boolean, T: ReturnType<typeof useKeyos>["T"]) {
 }
 
 const WIZARD_STEPS = [
-  { key: "size", title: "What size is it?", subtitle: "Pick a preset or enter custom dimensions." },
+  { key: "dest", title: "Where's it going?", subtitle: "Pick a recent lane or enter a delivery depot." },
+  { key: "size", title: "What are you moving?", subtitle: "Pick a load type or enter pallet dimensions." },
   { key: "dims", title: "Dimensions & weight", subtitle: "Used to calculate chargeable weight." },
-  { key: "dest", title: "Where's it going?", subtitle: "Pick a recent address or enter a new one." },
 ] as const;
 
 function LegIcon({ mode }: { mode: "van" | "ship" | "plane" }) {
@@ -116,7 +116,7 @@ export function Ship() {
 
   const recentChips = state.shipments.slice(0, 4);
   const carrierFilterOptions = [
-    { v: "all", label: "All carriers" },
+    { v: "all", label: "All hauliers" },
     ...Array.from(new Set(rows.map((r) => r.brand))).map((b) => ({ v: b.toLowerCase(), label: b })),
   ];
 
@@ -152,13 +152,13 @@ export function Ship() {
           <div style={{ display: "flex", gap: 12, padding: "16px 24px", borderTop: "1px solid #EFEBDF", background: "#FBF9F2" }}>
             <button className="ky-btn" style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 40, padding: "0 16px", border: "none", borderRadius: 999, background: "#8B9E6F", color: "#fff", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
               <PrinterIcon size={16} />
-              Print label
+              Print consignment note
             </button>
             <button className="ky-btn" style={{ height: 40, padding: "0 16px", border: "1px solid #DAD5C6", borderRadius: 999, background: "#fff", color: "#33362E", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
-              Track parcel
+              Track freight
             </button>
             <button className="ky-btn" onClick={shipAnother} style={{ height: 40, padding: "0 16px", border: "1px solid #DAD5C6", borderRadius: 999, background: "#fff", color: "#33362E", fontWeight: 600, fontSize: 14, cursor: "pointer" }}>
-              Ship another
+              Book another load
             </button>
           </div>
         </div>
@@ -169,7 +169,7 @@ export function Ship() {
             <span style={{ fontSize: 11, fontWeight: 600, color: "#111" }}>{lastShipment.service}</span>
           </div>
           <div style={{ fontSize: 10, letterSpacing: ".06em", color: "#666", marginBottom: 4 }}>FROM</div>
-          <div style={{ fontSize: 12, color: "#111", fontWeight: 500, marginBottom: 12 }}>Rún Studio, 14 Portobello Harbour, Dublin 8, D08 XY42</div>
+          <div style={{ fontSize: 12, color: "#111", fontWeight: 500, marginBottom: 12 }}>Keyos Freight, Terminal 4, Dublin Port, Dublin 1, D01 F5P2</div>
           <div style={{ fontSize: 10, letterSpacing: ".06em", color: "#666", marginBottom: 4 }}>TO</div>
           <div style={{ fontSize: 15, color: "#111", fontWeight: 700, marginBottom: 14 }}>
             {lastShipment.name}
@@ -194,7 +194,7 @@ export function Ship() {
         <div style={{ flex: "0 0 380px", maxWidth: "100%", position: "sticky", top: 0, alignSelf: "flex-start", background: T.card, border: `1px solid ${T.cardBd}`, borderRadius: 18, boxShadow: T.shadow, overflow: "hidden" }}>
           <div style={{ padding: "16px 20px", borderBottom: `1px solid ${T.cardBd}` }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: T.text }}>Parcel details</h3>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: T.text }}>Freight details</h3>
               <span className="ky-tnum" style={{ fontSize: 11, fontWeight: 600, color: T.faint }}>
                 {step + 1} / {WIZARD_STEPS.length}
               </span>
@@ -224,8 +224,8 @@ export function Ship() {
             <h4 style={{ margin: "0 0 3px", fontSize: 16, fontWeight: 700, color: T.text, letterSpacing: "-.01em" }}>{WIZARD_STEPS[step].title}</h4>
             <p style={{ margin: "0 0 16px", fontSize: 12.5, color: T.sub }}>{WIZARD_STEPS[step].subtitle}</p>
 
-            {/* Step 1: size */}
-            {step === 0 && (
+            {/* Step 2: size */}
+            {step === 1 && (
               <>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 8, marginBottom: 14 }}>
                   {PRESETS.map((p) => {
@@ -236,7 +236,7 @@ export function Ship() {
                         className="ky-btn"
                         onClick={() => {
                           applyPreset(p.length, p.width, p.height);
-                          goToStep(1);
+                          goToStep(2);
                         }}
                         style={{
                           display: "flex",
@@ -268,16 +268,16 @@ export function Ship() {
                   })}
                 </div>
                 <button
-                  onClick={() => goToStep(1)}
+                  onClick={() => goToStep(2)}
                   style={{ background: "none", border: "none", padding: 0, color: T.sub, fontSize: 12.5, fontWeight: 600, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 }}
                 >
-                  None of these — enter dimensions manually →
+                  None of these — enter load dimensions manually →
                 </button>
               </>
             )}
 
-            {/* Step 2: dimensions & weight */}
-            {step === 1 && (
+            {/* Step 3: dimensions & weight */}
+            {step === 2 && (
               <>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10, marginBottom: 12 }}>
                   {(["length", "width", "height"] as const).map((f, i) => (
@@ -335,8 +335,8 @@ export function Ship() {
               </>
             )}
 
-            {/* Step 3: destination */}
-            {step === 2 && (
+            {/* Step 1: destination */}
+            {step === 0 && (
               <>
                 {recentChips.length > 0 && (
                   <div style={{ marginBottom: 16 }}>
@@ -371,12 +371,12 @@ export function Ship() {
                     </div>
                   </div>
                 )}
-                <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", color: T.faint, marginBottom: 8 }}>Deliver to</div>
+                <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", color: T.faint, marginBottom: 8 }}>Delivery depot</div>
                 <input
                   className="ky-in"
                   value={quote.dest}
                   onChange={(e) => setQuoteField("dest", e.target.value)}
-                  placeholder="Address or Eircode"
+                  placeholder="Depot, city or Eircode"
                   list="ky-dests"
                   style={{ width: "100%", height: 42, padding: "0 14px", border: `1px solid ${T.cardBd}`, borderRadius: 12, background: T.card2, fontSize: 14, color: T.text }}
                 />
@@ -391,7 +391,7 @@ export function Ship() {
                   </span>
                   <div>
                     <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", color: T.faint }}>From</div>
-                    <div style={{ fontSize: 13, fontWeight: 500, color: T.text }}>Rún Studio · Dublin 8</div>
+                    <div style={{ fontSize: 13, fontWeight: 500, color: T.text }}>Keyos Freight · Dublin Port</div>
                   </div>
                 </div>
               </>
@@ -489,7 +489,7 @@ export function Ship() {
                   <span style={{ fontSize: 16, fontWeight: 700, color: T.text }}>{rows.length} rates</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: T.sub }}>
                     <UsersIcon size={13} />
-                    {routeShipped} shipped this route this week
+                    {routeShipped} loads moved on this lane this week
                   </span>
                 </div>
                 <div style={{ display: "flex", background: T.track, borderRadius: 10, padding: 3, flex: "none" }}>
@@ -553,7 +553,7 @@ export function Ship() {
                 </div>
               ) : rows.length === 0 ? (
                 <div style={{ padding: 20, textAlign: "center", background: T.card, border: `1px solid ${T.cardBd}`, borderRadius: 14, fontSize: 13, color: T.sub }}>
-                  No carriers match these filters — reset to <b style={{ color: T.text }}>All carriers · Any speed</b>.
+                  No hauliers match these filters — reset to <b style={{ color: T.text }}>All hauliers · Any transit</b>.
                 </div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -570,7 +570,7 @@ export function Ship() {
                           const expanded = expandedRateKey === rowKey;
                           const tag = tags.bestKey === rowKey ? "Best value" : tags.cheapestKey === rowKey ? "Cheapest" : tags.fastestKey === rowKey ? "Fastest" : null;
                           const legs = [
-                            { label: "Collected", place: "Rún Studio, Dublin 8", sub: "Today", mode: "van" as const },
+                            { label: "Collected", place: "Keyos Freight, Dublin Port", sub: "Today", mode: "van" as const },
                             { label: "In transit", place: geo.label, sub: `${r.days} day${r.days > 1 ? "s" : ""}`, mode: geo.transport },
                             { label: "Delivered", place: geo.label, sub: r.eta, mode: geo.transport },
                           ];
@@ -672,9 +672,9 @@ export function Ship() {
                                     </div>
                                     <div>
                                       {[
-                                        ["Carrier base rate", r.price * 0.86],
+                                        ["Line-haul rate", r.price * 0.86],
                                         ["Fuel surcharge", r.price * 0.1],
-                                        ["Handling & tracking", r.price * 0.04],
+                                        ["Handling & documentation", r.price * 0.04],
                                       ].map(([k, v]) => (
                                         <div key={k as string} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 12, padding: "3px 0" }}>
                                           <span style={{ color: T.sub }}>{k}</span>
@@ -709,9 +709,9 @@ export function Ship() {
                 <ShipmentsIcon size={22} strokeWidth={1.8} />
               </div>
               <div style={{ minWidth: 0 }}>
-                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: T.text }}>Live rates appear here</h3>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: T.text }}>Live freight rates appear here</h3>
                 <p style={{ margin: "4px 0 0", fontSize: 13, color: T.sub, lineHeight: 1.5 }}>
-                  Pick a <b style={{ color: T.text }}>parcel size</b> or type a <b style={{ color: T.text }}>weight</b> — we&apos;ll compare 10+ carriers instantly and map the journey.
+                  Pick a <b style={{ color: T.text }}>load type</b> or type a <b style={{ color: T.text }}>weight</b> — we&apos;ll compare hauliers instantly and map the lane.
                 </p>
               </div>
             </div>

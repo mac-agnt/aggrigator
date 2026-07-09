@@ -176,13 +176,13 @@ export function CarriersHero() {
       <div style={{ position: "relative", zIndex: 2, padding: "34px 32px 30px", maxWidth: 460 }}>
         <h1 style={{ margin: 0, fontSize: 28, lineHeight: "32px", fontWeight: 700, letterSpacing: "-.02em", color: T.text }}>Carriers</h1>
         <p style={{ margin: "8px 0 24px", fontSize: 14, color: T.sub, lineHeight: 1.5 }}>
-          One connection, every courier. Compare live rates and coverage across {total} carriers worldwide.
+          One connection, every haulier. Compare live freight rates and lane coverage across {total} hauliers and forwarders.
         </p>
         <div style={{ display: "flex", gap: 26, flexWrap: "wrap" }}>
           {[
             ["Connected", connected],
-            ["Total coverage", total],
-            ["Regions", "18"],
+            ["Hauliers", total],
+            ["Lanes", "IE · UK · EU"],
           ].map(([label, value]) => (
             <div key={label as string}>
               <div className="ky-tnum" style={{ fontSize: 22, fontWeight: 700, color: T.text, letterSpacing: "-.01em" }}>{value}</div>
